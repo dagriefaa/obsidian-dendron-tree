@@ -60,6 +60,16 @@ declare module "obsidian" {
   interface Workspace {
     registerEditorExtension(extension: Extension): void;
     unregisterEditorExtension(extension: Extension): void;
+    /**
+     * App 1.7.2+, only present in newer API versions. Unlike getLeftLeaf/
+     * getRightLeaf, it reliably creates the leaf on mobile, where those
+     * return null when no sidebar leaf exists.
+     */
+    ensureSideLeaf?: (
+      type: string,
+      side: "left" | "right" | "top",
+      options?: { active?: boolean; split?: boolean; reveal?: boolean; state?: any }
+    ) => Promise<WorkspaceLeaf>;
   }
 
   interface PopoverSuggest<T> {

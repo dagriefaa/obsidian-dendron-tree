@@ -322,29 +322,54 @@ export default class DendronTreePlugin extends Plugin {
     }
   };
 
-  revealFile(file: TFile) {
+  revealFile = async (file: TFile) => {
     const vault = this.workspace.findVaultByParent(file.parent);
     if (!vault) return;
     const note = vault.tree.getFromFileName(file.basename);
     if (!note) return;
-    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_DENDRON)) {
-      if (!(leaf.view instanceof DendronView)) continue;
-      leaf.view.component.focusTo(vault, note);
+    if (this.app.workspace.getLeavesOfType(VIEW_TYPE_DENDRON).length == 0) {
+      // On mobile the view often does not exist yet; opening it may trigger
+      // onOpenFile/autoReveal, which lands back here once the view is ready.
+      await this.activateView();
     }
+    for (const view of this.getDendronViews()) {
+      view.component.focusTo(vault, note);
+    }
+  };
+
+  getDendronViews(): DendronView[] {
+    return this.app.workspace
+      .getLeavesOfType(VIEW_TYPE_DENDRON)
+      .map((leaf) => leaf.view)
+      .filter((view): view is DendronView => view instanceof DendronView);
   }
 
   async activateView() {
     const leafs = this.app.workspace.getLeavesOfType(VIEW_TYPE_DENDRON);
-    if (leafs.length == 0) {
-      const leaf = this.app.workspace.getLeftLeaf(false);
-      await leaf.setViewState({
-        type: VIEW_TYPE_DENDRON,
-        active: true,
-      });
-      this.app.workspace.revealLeaf(leaf);
-    } else {
+    if (leafs.length > 0) {
       leafs.forEach((leaf) => this.app.workspace.revealLeaf(leaf));
+      return;
     }
+
+    // ensureSideLeaf (app 1.7.2+) is the only reliable way to create the leaf
+    // on mobile: there getLeftLeaf()/getRightLeaf() return null whenever no
+    // sidebar leaf exists, so the view could never be opened from the ribbon.
+    if (typeof this.app.workspace.ensureSideLeaf === "function") {
+      await this.app.workspace.ensureSideLeaf(VIEW_TYPE_DENDRON, "left", {
+        active: true,
+        reveal: true,
+      });
+      return;
+    }
+
+    // Fallback for old app versions, with a null guard for mobile platforms.
+    const leaf = this.app.workspace.getLeftLeaf(false);
+    if (!leaf) return;
+    await leaf.setViewState({
+      type: VIEW_TYPE_DENDRON,
+      active: true,
+    });
+    this.app.workspace.revealLeaf(leaf);
   }
 
   async loadSettings() {
