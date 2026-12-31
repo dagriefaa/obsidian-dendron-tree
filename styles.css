@@ -123,3 +123,30 @@
 		color: var(--color-accent-1);
 	}
 }
+
+.suggestion-item.mod-complex .suggestion-aux .suggestion-autocomplete {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: unset;
+	width: unset;
+	padding: 6px;
+	color: var(--text-muted);
+
+	svg {
+		width: 18px;
+		height: 18px;
+	}
+}
+
+/* larger tap target on touch devices */
+@media (pointer: coarse) {
+	.suggestion-item.mod-complex .suggestion-aux .suggestion-autocomplete {
+		padding: 10px;
+
+		svg {
+			width: 22px;
+			height: 22px;
+		}
+	}
+}

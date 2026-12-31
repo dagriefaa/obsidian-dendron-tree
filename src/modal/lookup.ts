@@ -12,6 +12,11 @@ interface LookupItem {
 }
 
 export class LookupModal extends SuggestModal<LookupItem | null> {
+  private autocompleteTo(path: string) {
+    this.inputEl.value = path;
+    this.inputEl.dispatchEvent(new Event("input"));
+  }
+
   constructor(app: App, private workspace: DendronWorkspace, private initialQuery: string = "") {
     super(app);
     this.scope.register([], "Tab", (evt) => {
@@ -19,8 +24,7 @@ export class LookupModal extends SuggestModal<LookupItem | null> {
       if (selectedElement) {
         const path = selectedElement.dataset["path"];
         if (path) {
-          this.inputEl.value = path;
-          this.inputEl.dispatchEvent(new Event("input"));
+          this.autocompleteTo(path);
         }
       }
     })
@@ -132,6 +136,26 @@ export class LookupModal extends SuggestModal<LookupItem | null> {
         }
       });
     });
+    // button to autocomplete to this path, same as pressing tab;
+    // added after the content so it sits on the right edge (like the create-new icon)
+    if (path) {
+      el.createEl("div", { cls: "suggestion-aux" }, (aux) => {
+        const button = aux.createEl("div", {
+          cls: "clickable-icon suggestion-autocomplete",
+          attr: { "aria-label": "Autocomplete (Tab)" },
+        });
+        button.append(getIcon("chevrons-right")!);
+        button.addEventListener("mousedown", (evt) => {
+          // prevent stealing focus from the input
+          evt.preventDefault();
+        });
+        button.addEventListener("click", (evt) => {
+          evt.preventDefault();
+          evt.stopPropagation();
+          this.autocompleteTo(path);
+        });
+      });
+    }
     if (!item || !item.note.file)
       el.createEl("div", { cls: "suggestion-aux" }, (el) => {
         el.append(getIcon("plus")!);
