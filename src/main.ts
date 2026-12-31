@@ -2,6 +2,7 @@ import { Menu, Plugin, TAbstractFile, TFile, addIcon } from "obsidian";
 import { DendronView, VIEW_TYPE_DENDRON } from "./view";
 import { activeFile, dendronVaultList } from "./store";
 import { LookupModal } from "./modal/lookup";
+import { RefactorHierarchyModal } from "./modal/refactor-hierarchy";
 import { dendronActivityBarIcon, dendronActivityBarName } from "./icons";
 import { DEFAULT_SETTINGS, DendronTreePluginSettings, DendronTreeSettingTab } from "./settings";
 import { parsePath } from "./path";
@@ -47,6 +48,14 @@ export default class DendronTreePlugin extends Plugin {
       name: "Lookup Note",
       callback: () => {
         new LookupModal(this.app, this.workspace, this.app.workspace.getActiveFile()?.basename).open();
+      },
+    });
+
+    this.addCommand({
+      id: "dendron-refactor-hierarchy",
+      name: "Refactor Hierarchy",
+      callback: () => {
+        new RefactorHierarchyModal(this.app, this.workspace).open();
       },
     });
 

@@ -20,6 +20,102 @@
   word-break: break-all;
 }
 
+.dendron-refactor-preview {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  padding: 8px;
+  font-family: var(--font-monospace);
+  font-size: var(--font-smaller);
+}
+
+.dendron-refactor-preview:empty {
+  display: none;
+}
+
+.dendron-refactor-status:empty {
+  display: none;
+}
+
+.dendron-refactor-hierarchy .dendron-refactor-header {
+  display: flex;
+  align-items: center;
+  margin: -8px 0 8px 0;
+}
+
+.dendron-refactor-hierarchy .dendron-refactor-title {
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
+
+.dendron-refactor-hierarchy .dendron-refactor-input {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.dendron-refactor-hierarchy .dendron-refactor-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 12px;
+}
+
+/* primary (Save-like) button on the left, Cancel on the right, as in the rename dialog */
+.dendron-refactor-hierarchy .dendron-refactor-footer button {
+  margin: 0;
+}
+
+.dendron-refactor-hierarchy .dendron-refactor-footer button + button {
+  margin-left: 4px;
+}
+
+.dendron-refactor-status:empty {
+  display: none;
+}
+
+.dendron-refactor-status {
+  margin: 0 0 8px 0;
+  color: var(--text-muted);
+  white-space: pre-line;
+}
+
+.dendron-refactor-status.mod-error {
+  color: var(--text-error);
+}
+
+.dendron-refactor-row {
+  word-break: break-all;
+}
+
+.dendron-refactor-row-error .dendron-refactor-new {
+  color: var(--text-error);
+}
+
+.dendron-refactor-reason {
+  color: var(--text-error);
+  font-style: italic;
+}
+
+.dendron-refactor-old {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.dendron-refactor-new {
+  color: var(--color-accent-1);
+}
+
+.dendron-refactor-ambiguous {
+  font-weight: var(--font-semibold);
+}
+
+.dendron-refactor-more {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 .suggestion-item.mod-complex .suggestion-content.suggestion-content-row {
 	flex-direction: row;
 
